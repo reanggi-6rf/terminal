@@ -1,0 +1,9 @@
+image: cimg/android:2024.11.1
+build-apk:
+  stage: build
+  script:
+    - gradle assembleDebug --no-daemon
+  artifacts:
+    paths:
+      - app/build/outputs/apk/debug/*.apk
+    expire_in: 1 week
