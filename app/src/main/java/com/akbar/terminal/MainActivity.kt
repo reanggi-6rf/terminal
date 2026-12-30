@@ -1,0 +1,51 @@
+package com.akbar.terminal
+
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import java.io.File
+
+class MainActivity : ComponentActivity() {
+
+  private lateinit var session: TerminalSession
+  private lateinit var linuxManager: LinuxManager
+  private lateinit var packageManager: PackageManager
+  private lateinit var fileManager: FileManager
+  private lateinit var diagnostics: Diagnostics
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+      navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+    )
+
+    val homeDir = File(filesDir, "home").apply { mkdirs() }
+    val tempDir = File(cacheDir, "shell_tmp").apply { mkdirs() }
+
+    linuxManager = LinuxManager(applicationContext)
+    packageManager = PackageManager(linuxManager.rootfsBaseDir)
+    fileManager = FileManager(homeDir)
+    diagnostics = Diagnostics(applicationContext, linuxManager, packageManager)
+    session = TerminalSession(homeDir = homeDir, tempDir = tempDir)
+    session.start()
+
+    setContent {
+      MaterialTheme(colorScheme = darkColorScheme()) {
+        TerminalView(session = session)
+      }
+    }
+  }
+
+  override fun onDestroy() {
+    super.onDestroy()
+    if (::session.isInitialized) {
+      session.close()
+    }
+  }
+}

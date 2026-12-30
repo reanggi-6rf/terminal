@@ -1,0 +1,25 @@
+PRoot (Android/Termux fork)
+License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+Upstream Source Repository: https://github.com/termux/proot
+Reference Version Family: 5.1.107.92
+
+Copyright (C) PRoot Developers and Termux Contributors.
+
+This software is licensed under the terms of the GNU General Public License
+version 3, or (at your option) any later version, as published by the Free
+Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+Full canonical license text:
+https://www.gnu.org/licenses/gpl-3.0.txt
+
+Corresponding source code notice:
+Complete corresponding source code for PRoot (libproot.so and libproot-loader.so)
+is available from the upstream repository listed above.
+If binary distributions of PRoot are bundled with VT64RM, the corresponding
+source code and exact build instructions (.github/workflows/build-native.yml)
+are provided in accordance with GPL-3.0 Section 6.
