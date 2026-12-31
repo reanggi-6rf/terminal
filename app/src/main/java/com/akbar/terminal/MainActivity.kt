@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
             if (!bash.exists()) {
                 android.widget.Toast.makeText(this@MainActivity, "Mengunduh Debian, tunggu...", android.widget.Toast.LENGTH_LONG).show()
                 val r = linuxManager.downloadAndInstallWithConsent(
-                    archiveUrl = linuxManager.defaultUrlForArch("arm64"),
+                    archiveUrl = "https://images.linuxcontainers.org/images/debian/bookworm/arm64/default/20261231_05:24/rootfs.tar.xz",
                     userConfirmed = true
                 ) { }
                 val msg = if (r.isSuccess) "Debian terpasang" else "Gagal: " + r.exceptionOrNull()?.message
