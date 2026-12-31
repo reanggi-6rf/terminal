@@ -181,6 +181,7 @@ class NativeLibraryManager(
     if (loader != null && loader.exists() && loader.canExecute()) {
       env["PROOT_LOADER"] = loader.absolutePath
             env["LD_LIBRARY_PATH"] = loader.parentFile?.absolutePath ?: ""
+      val libDir = File(tempDir.parentFile ?: tempDir, "proot-lib").apply { mkdirs() }; listOf("libtalloc.so" to "libtalloc.so.2", "libandroidshmem.so" to "libandroid-shmem.so").forEach { (s, n) -> runCatching { Runtime.getRuntime().exec(arrayOf("ln", "-sf", File(loader.parentFile, s).absolutePath, File(libDir, n).absolutePath)).waitFor() } }; env["LD_LIBRARY_PATH"] = libDir.absolutePath + ":" + (loader.parentFile?.absolutePath ?: "")
     }
     return env
   }
