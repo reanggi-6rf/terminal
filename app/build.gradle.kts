@@ -61,6 +61,7 @@ android {
 }
 
 dependencies {
+    implementation("org.tukaani:xz:1.10")
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material.icons.core)

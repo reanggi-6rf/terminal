@@ -12,7 +12,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
-import java.util.zip.GZIPInputStream
+import org.tukaani.xz.XZInputStream
+import java.io.InputStream
 
 data class ProotCheck(
   val installed: Boolean,
@@ -267,7 +268,7 @@ class LinuxManager(private val context: Context) {
     val buffer = ByteArray(8192)
     var extracted = 0
 
-    GZIPInputStream(BufferedInputStream(FileInputStream(archiveFile), 16 * 1024)).use { gzip ->
+    XZInputStream(BufferedInputStream(FileInputStream(archiveFile), 16 * 1024)).use { gzip ->
       while (true) {
         if (cancelRequested) throw InterruptedException("Ekstraksi dibatalkan.")
         if (readFully(gzip, header) < 512) break
@@ -332,7 +333,7 @@ class LinuxManager(private val context: Context) {
     return md.digest().joinToString("") { "%02x".format(it) }
   }
 
-  private fun readFully(s: GZIPInputStream, dst: ByteArray): Int {
+  private fun readFully(s: InputStream, dst: ByteArray): Int {
     var total = 0
     while (total < dst.size) {
       val r = s.read(dst, total, dst.size - total)
@@ -342,12 +343,12 @@ class LinuxManager(private val context: Context) {
     return total
   }
 
-  private fun skipPaddingOnly(s: GZIPInputStream, size: Long) {
+  private fun skipPaddingOnly(s: InputStream, size: Long) {
     val rem = size % 512L
     if (rem != 0L) s.skip(512L - rem)
   }
 
-  private fun skipPadded(s: GZIPInputStream, size: Long) {
+  private fun skipPadded(s: InputStream, size: Long) {
     var left = size + if (size % 512L != 0L) 512L - (size % 512L) else 0L
     val buf = ByteArray(4096)
     while (left > 0) {
