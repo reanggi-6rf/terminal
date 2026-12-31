@@ -187,7 +187,7 @@ class TerminalSession(
 
     _state.update {
       it.copy(
-        lines = append(it.lines, TerminalOutputLine(nextLineId++, LineKind.COMMAND, cmd, current.prompt, now())),
+        lines = if (_state.value.backendMode == ShellBackendMode.NATIVE_PTY) it.lines else append(it.lines, TerminalOutputLine(nextLineId++, LineKind.COMMAND, cmd, current.prompt, now())),
         history = if (cmd.isNotBlank()) it.history + cmd else it.history,
         input = TextFieldValue(""),
         ctrlActive = false,

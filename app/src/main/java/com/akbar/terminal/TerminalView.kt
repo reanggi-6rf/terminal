@@ -46,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -75,6 +76,12 @@ fun TerminalView(
   modifier: Modifier = Modifier,
 ) {
   val uiState by session.state.collectAsState()
+    val configuration = LocalConfiguration.current
+    LaunchedEffect(configuration.screenWidthDp, configuration.screenHeightDp, uiState.backendMode) {
+        val cols = ((configuration.screenWidthDp - 28) / 8.1).toInt().coerceIn(20, 200)
+        val rows = ((configuration.screenHeightDp - 320) / 18).coerceIn(10, 100)
+        session.resize(rows, cols)
+    }
   val listState = rememberLazyListState()
   val focusRequester = remember { FocusRequester() }
 

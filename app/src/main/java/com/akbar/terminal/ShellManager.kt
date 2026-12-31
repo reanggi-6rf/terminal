@@ -111,6 +111,7 @@ class ShellManager(
         "PWD=${workDir.absolutePath}",
         "TMPDIR=${tempDir.absolutePath}",
         "TERM=xterm-256color",
+            "PS1=akbar@android:\\w \\$ ",
         "LANG=C.UTF-8",
         "AKBAR_TERMINAL=1",
         "AKBAR_SESSION_ID=$sessionId",
