@@ -57,7 +57,12 @@ class MainActivity : ComponentActivity() {
     packageManager = PackageManager(linuxManager.rootfsBaseDir)
     fileManager = FileManager(homeDir)
     diagnostics = Diagnostics(applicationContext, linuxManager, packageManager)
-    session = sharedSession ?: TerminalSession(homeDir = homeDir, tempDir = tempDir).also {
+    session = sharedSession ?: TerminalSession(homeDir = homeDir, tempDir = tempDir, initialCommand = try {
+            if (linuxManager.isDebianInstalled())
+                linuxManager.buildDebianStartupCommand()
+                    ?.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
+            else null
+        } catch (_: Exception) { null }).also {
   it.start()
   sharedSession = it
 }

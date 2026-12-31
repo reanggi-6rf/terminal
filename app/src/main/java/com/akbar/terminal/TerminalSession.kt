@@ -56,6 +56,7 @@ data class SessionUiState(
 }
 
 class TerminalSession(
+    private val initialCommand: String? = null,
   private val homeDir: File,
   private val tempDir: File,
   private val sessionId: String = "session-1",
@@ -93,7 +94,7 @@ class TerminalSession(
     )
 
   fun start() {
-    scope.launch(Dispatchers.IO) { shell.start(homeDir) }
+    scope.launch(Dispatchers.IO) { shell.start(homeDir, initialCommand) }
   }
 
   fun restart() {
