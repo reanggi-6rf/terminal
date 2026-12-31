@@ -1,6 +1,7 @@
 package com.akbar.terminal
 
 import android.content.Context
+import android.system.Os
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -280,6 +281,17 @@ class LinuxManager(private val context: Context) {
         if (name.isNotEmpty() && name != ".") {
           val out = File(canonicalRoot, name).canonicalFile
           if (out.path.startsWith(canonicalRoot.path + File.separator)) {
+            if (type == '2' || type == '1') {
+                val link = String(header, 157, 100).trim('\u0000', ' ')
+                out.parentFile?.mkdirs()
+                if (out.exists() || java.nio.file.Files.isSymbolicLink(out.toPath())) out.deleteRecursively()
+                try {
+                    if (type == '2') Os.symlink(link, out.absolutePath)
+                    else { val src = File(out.parentFile, link); if (src.exists()) src.copyTo(out) }
+                } catch (e: Exception) { }
+                skipPadded(gzip, size)
+                continue
+            }
             if (type == '5') {
               out.mkdirs()
               skipPadded(gzip, size)
