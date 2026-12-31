@@ -11,6 +11,9 @@ import androidx.compose.material3.darkColorScheme
 import java.io.File
 
 class MainActivity : ComponentActivity() {
+    companion object {
+    private var sharedSession: TerminalSession? = null
+  }
 
   private lateinit var session: TerminalSession
   private lateinit var linuxManager: LinuxManager
@@ -39,8 +42,10 @@ class MainActivity : ComponentActivity() {
     packageManager = PackageManager(linuxManager.rootfsBaseDir)
     fileManager = FileManager(homeDir)
     diagnostics = Diagnostics(applicationContext, linuxManager, packageManager)
-    session = TerminalSession(homeDir = homeDir, tempDir = tempDir)
-    session.start()
+    session = sharedSession ?: TerminalSession(homeDir = homeDir, tempDir = tempDir).also {
+  it.start()
+  sharedSession = it
+}
 
     setContent {
       MaterialTheme(colorScheme = darkColorScheme()) {
@@ -50,9 +55,10 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
-    super.onDestroy()
-    if (::session.isInitialized) {
-      session.close()
-    }
+  super.onDestroy()
+  if (isFinishing && ::session.isInitialized) {
+    session.close()
+    sharedSession = null
   }
+}
 }
