@@ -176,6 +176,7 @@ class NativeLibraryManager(
     val loader = nativeLibDirProvider()?.let { File(it, "libproot-loader.so") }
     if (loader != null && loader.exists() && loader.canExecute()) {
       env["PROOT_LOADER"] = loader.absolutePath
+            env["LD_LIBRARY_PATH"] = loader.parentFile?.absolutePath ?: ""
     }
     return env
   }
