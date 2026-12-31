@@ -80,7 +80,7 @@ class LinuxManager(private val context: Context) {
       officialSourceInfo = "Official LXC / Debian Bookworm images (images.linuxcontainers.org / cloud.debian.org)",
       defaultUrlForArch = { arch ->
         if (arch in listOf("arm64", "armhf", "amd64")) {
-          "https://images.linuxcontainers.org/images/debian/bookworm/$arch/default/"
+          "https://images.linuxcontainers.org/images/debian/bookworm/$arch/default/20261231_05:24/rootfs.tar.xz"
         } else null
       },
     )
