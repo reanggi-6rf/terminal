@@ -318,7 +318,42 @@ class ShellManager(
     }
   }
 
+
+    private fun shellPid(): Int {
+        val proc = process ?: return -1
+        return runCatching {
+            val f = proc.javaClass.getDeclaredField("pid")
+            f.isAccessible = true
+            f.getInt(proc)
+        }.getOrDefault(-1)
+    }
+
+    private fun interruptChildProcesses() {
+        val root = shellPid()
+        if (root <= 0) return
+        val parents = mutableMapOf<Int, Int>()
+        java.io.File("/proc").listFiles()?.forEach { dir ->
+            val pid = dir.name.toIntOrNull() ?: return@forEach
+            runCatching {
+                val stat = java.io.File(dir, "stat").readText()
+                val rest = stat.substring(stat.lastIndexOf(')') + 2).split(" ")
+                parents[pid] = rest[1].toInt()
+            }
+        }
+        val targets = mutableListOf<Int>()
+        var frontier = listOf(root)
+        while (frontier.isNotEmpty()) {
+            val next = parents.filterValues { it in frontier }.keys.toList()
+            targets.addAll(next)
+            frontier = next
+        }
+        targets.forEach { pid ->
+            runCatching { android.os.Process.sendSignal(pid, 2) }
+        }
+    }
+
   suspend fun sendControlByte(value: Byte): Boolean = withContext(Dispatchers.IO) {
+        if (value.toInt() == 0x03 && nativeSessionId < 0) interruptChildProcesses()
     val sid = nativeSessionId
     if (sid >= 0) {
       return@withContext NativePtyBridge.writeSafe(sid, byteArrayOf(value), 1) > 0
