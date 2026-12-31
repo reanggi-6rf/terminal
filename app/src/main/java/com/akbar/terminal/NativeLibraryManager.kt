@@ -150,6 +150,9 @@ class NativeLibraryManager(
 
     val targetCmd = if (command.isNotEmpty()) command else listOf(shellInside, "-l")
     return buildList {
+      add("PROOT_TMP_DIR=${tempDir.absolutePath}")
+      add("PROOT_LOADER=${prootFile.parent}/libproot-loader.so")
+      add("LD_LIBRARY_PATH=${prootFile.parent}")
       add(prootFile.absolutePath)
       add("--link2symlink")
       add("-0")
