@@ -196,7 +196,7 @@ class TerminalSession(
       )
     }
 
-    if (cmd.isNotBlank()) {
+    if (true) {
       scope.launch {
         if (shell.isRunning) {
           shell.sendCommand(cmd)
