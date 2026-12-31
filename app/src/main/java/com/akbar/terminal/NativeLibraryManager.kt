@@ -154,7 +154,7 @@ class NativeLibraryManager(
       add("PROOT_LOADER=${prootFile.parent}/libproot-loader.so")
       add("LD_LIBRARY_PATH=${prootFile.parent}")
       add(prootFile.absolutePath)
-      add("--link2symlink")
+            add("LD_LIBRARY_PATH=${buildProotEnv(tempDir)["LD_LIBRARY_PATH"] ?: prootFile.parent}")
       add("-0")
       add("-r")
       add(rootfsDir.absolutePath)
