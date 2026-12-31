@@ -3,6 +3,8 @@ package com.akbar.terminal
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -39,6 +41,19 @@ class MainActivity : ComponentActivity() {
     val tempDir = File(cacheDir, "shell_tmp").apply { mkdirs() }
 
     linuxManager = LinuxManager(applicationContext)
+        // ensureDebian
+        lifecycleScope.launch {
+            val bash = java.io.File(filesDir, "linux/debian-arm64/rootfs/bin/bash")
+            if (!bash.exists()) {
+                android.widget.Toast.makeText(this@MainActivity, "Mengunduh Debian, tunggu...", android.widget.Toast.LENGTH_LONG).show()
+                val r = linuxManager.downloadAndInstallWithConsent(
+                    archiveUrl = linuxManager.defaultUrlForArch("arm64"),
+                    userConfirmed = true
+                ) { }
+                val msg = if (r.isSuccess) "Debian terpasang" else "Gagal: " + r.exceptionOrNull()?.message
+                android.widget.Toast.makeText(this@MainActivity, msg, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
     packageManager = PackageManager(linuxManager.rootfsBaseDir)
     fileManager = FileManager(homeDir)
     diagnostics = Diagnostics(applicationContext, linuxManager, packageManager)
