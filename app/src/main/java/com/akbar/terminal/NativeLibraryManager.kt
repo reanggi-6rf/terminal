@@ -130,6 +130,7 @@ class NativeLibraryManager(
     val prootFile = findProotBinary() ?: return null
     if (!rootfsDir.exists()) return null
     if (!tempDir.exists()) tempDir.mkdirs()
+        ensureRootfsReady(rootfsDir)
 
     val shellInside =
       when {
@@ -278,4 +279,21 @@ class NativeLibraryManager(
     private const val ELF_MACHINE_X86_64 = 62
     private const val ELF_MACHINE_AARCH64 = 183
   }
+
+    private fun ensureRootfsReady(rootfsDir: File) {
+        runCatching {
+            val resolv = File(File(rootfsDir, "etc").apply { mkdirs() }, "resolv.conf")
+            if (resolv.absolutePath != resolv.canonicalPath || !resolv.exists() || resolv.length() == 0L) {
+                resolv.delete()
+                resolv.writeText("nameserver 8.8.8.8\nnameserver 1.1.1.1\n")
+            }
+        }
+        for (dir in listOf("bin","sbin","usr/bin","usr/sbin","usr/local/bin","usr/local/sbin","usr/lib/apt/methods","usr/lib/dpkg")) {
+            runCatching {
+                File(rootfsDir, dir).listFiles()?.forEach { f ->
+                    if (f.isFile && !f.canExecute()) f.setExecutable(true, false)
+                }
+            }
+        }
+    }
 }
