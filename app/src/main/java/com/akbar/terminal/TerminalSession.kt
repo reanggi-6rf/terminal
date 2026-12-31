@@ -94,7 +94,8 @@ class TerminalSession(
     )
 
   fun start() {
-    scope.launch(Dispatchers.IO) { shell.start(homeDir, initialCommand) }
+    scope.launch(Dispatchers.IO) { shell.start(homeDir)
+        initialCommand?.let { cmd -> scope.launch { shell.sendCommand(cmd) } } }
   }
 
   fun restart() {
