@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
     fileManager = FileManager(homeDir)
     diagnostics = Diagnostics(applicationContext, linuxManager, packageManager)
     session = sharedSession ?: TerminalSession(homeDir = homeDir, tempDir = tempDir, initialCommand = try {
-            if (java.io.File(linuxManager.rootfsBaseDir, "bin/bash").exists())
+            if (java.io.File(filesDir, "linux/debian-arm64/rootfs/bin/bash").exists())
                 linuxManager.buildDebianStartupCommand()
                     ?.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
             else null

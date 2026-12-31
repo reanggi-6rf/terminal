@@ -95,7 +95,7 @@ class TerminalSession(
 
   fun start() {
     scope.launch(Dispatchers.IO) { shell.start(homeDir)
-        initialCommand?.let { cmd -> scope.launch { shell.sendCommand(cmd) } } }
+        initialCommand?.let { cmd -> scope.launch { kotlinx.coroutines.delay(800); shell.sendCommand("mkdir -p ../linux/debian-arm64/rootfs/etc && printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > ../linux/debian-arm64/rootfs/etc/resolv.conf; " + cmd) } } }
   }
 
   fun restart() {
